@@ -25,7 +25,7 @@ export default function App() {
 
   // El navegador busca el ancla antes de que React arme la página: se la buscamos de nuevo
   useEffect(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1))
+    const id = window.location.hash.slice(1)
     if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
   }, [])
 
