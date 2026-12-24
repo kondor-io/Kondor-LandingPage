@@ -51,7 +51,7 @@ export default function Medicina({ sinEscenas }) {
     <article ref={seccion} className="medicina">
       <div className="fija">
         <div className="medicina-texto">
-          <img src="/proyectos/fcm-identificador.svg" alt="FCM" width="156" height="202" className="medicina-logo" />
+          <img src="/proyectos/fcm-identificador.svg" alt="Logo de la Facultad de Ciencias Médicas" width="156" height="202" className="medicina-logo" />
           <h3>Facultad de Ciencias Médicas, UNLP</h3>
           <p>
             Estamos construyendo la app que une a la facultad: un canal directo con los estudiantes

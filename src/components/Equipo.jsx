@@ -15,7 +15,7 @@ export default function Equipo() {
       <ul>
         {EQUIPO.map((p) => (
           <li key={p.nombre}>
-            <img src={p.img} alt="" width="640" height="800" loading="lazy" />
+            <img src={p.img} alt={`Retrato de ${p.nombre}`} width="640" height="800" loading="lazy" />
             <h3>{p.nombre}</h3>
             <p>{p.rol}</p>
             <a

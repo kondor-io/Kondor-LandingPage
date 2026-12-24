@@ -54,7 +54,7 @@ temporales se eliminan o revierten al finalizar.
 
 | Comando | Uso |
 | --- | --- |
-| `npm run build` | build de produccion |
+| `npm run build` | build de produccion y HTML ya armado en `dist/index.html` (`scripts/prerenderizar.mjs`) |
 | `npm run test:attribution` | UTMs, referrer, persistencia y `dataLayer` |
 | `npm run test:lead-ingestion` | lead, eventos e historial contra Supabase |
 | `npm run test:reporting-views` | metricas, funnel y ausencia de PII |

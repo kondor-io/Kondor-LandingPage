@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerenderizar.mjs",
     "postinstall": "prisma generate",
     "preview": "vite preview",
     "convert-images": "node scripts/convert-images.mjs",

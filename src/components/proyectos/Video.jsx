@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
-import { quieto } from '../../lib/movimiento'
+import { useQuieto } from '../../lib/movimiento'
 
 /** Se reproduce una vez cada vez que entra en pantalla y queda en el último cuadro. */
 export default function Video({ nombre, alt, activo = true }) {
+  const quieto = useQuieto()
   const video = useRef(null)
 
   useEffect(() => {
@@ -20,7 +21,7 @@ export default function Video({ nombre, alt, activo = true }) {
     }, { threshold: 0.35 })
     vigia.observe(el)
     return () => vigia.disconnect()
-  }, [activo, nombre])
+  }, [activo, nombre, quieto])
 
   return (
     <video
@@ -32,7 +33,6 @@ export default function Video({ nombre, alt, activo = true }) {
       muted
       playsInline
       preload="metadata"
-      role="img"
       aria-label={alt}
     />
   )
