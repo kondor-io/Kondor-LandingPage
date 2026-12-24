@@ -92,6 +92,7 @@ body {
   line-height: 1.12;
   letter-spacing: -.02em;
   opacity: 0;
+  pointer-events: none; /* invisible al principio: sin esto tapa el botón en el celular */
   color: var(--noche);
 }
 
