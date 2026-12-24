@@ -1,0 +1,47 @@
+import { useEffect, useRef } from 'react'
+import Condor from './Condor'
+import FormularioContacto from './FormularioContacto'
+import { trackContactClick, trackLeadFormView } from '../lib/analytics'
+
+/** El cóndor llega de día, vuelve a ser la K y cae la noche. */
+export default function Contacto({ origen, alVerPrivacidad }) {
+  const seccion = useRef(null)
+  const cielo = useRef(null)
+  const origenActual = useRef(origen)
+  origenActual.current = origen
+
+  useEffect(() => {
+    const vigia = new IntersectionObserver(([entrada]) => {
+      if (!entrada.isIntersecting) return
+      vigia.disconnect()
+      trackLeadFormView({ form_id: 'contact_modal', cta_id: origenActual.current })
+    }, { threshold: 0.3 })
+    vigia.observe(seccion.current.querySelector('form'))
+    return () => vigia.disconnect()
+  }, [])
+
+  const alCambiar = ({ dia }) => {
+    cielo.current.style.opacity = dia
+    seccion.current.classList.toggle('de-dia', dia > 0.5)
+  }
+
+  return (
+    <section id="contacto" ref={seccion} className="contacto">
+      <div ref={cielo} className="cielo" />
+      <Condor modo="contacto" seccion={seccion} alCambiar={alCambiar} />
+      <div className="contacto-texto">
+        <h2 className="titulo">Contanos qué necesitás</h2>
+        <p className="bajada">
+          Te respondemos por correo y coordinamos una charla corta. También podés escribirnos a{' '}
+          <a
+            href="mailto:kondorcorporate@gmail.com"
+            onClick={() => trackContactClick({ contact_type: 'email', link_text: 'correo', location: 'contacto' })}
+          >
+            kondorcorporate@gmail.com
+          </a>.
+        </p>
+        <FormularioContacto ctaOrigin={origen} alVerPrivacidad={alVerPrivacidad} />
+      </div>
+    </section>
+  )
+}

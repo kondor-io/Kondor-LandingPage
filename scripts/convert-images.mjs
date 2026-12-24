@@ -7,14 +7,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 const publicDir = resolve(__dirname, '../public')
 
 const images = [
-  { input: 'lucas.jpeg',  output: 'lucas.webp' },
-  { input: 'joaco.jfif',  output: 'joaco.webp' },
-  { input: 'nicolas.png', output: 'nicolas.webp' },
-  { input: 'santi.jfif',  output: 'santi.webp' },
   { input: 'kondor.png',  output: 'kondor.webp' },
-  { input: 'portfolio/maps.png',      output: 'portfolio/maps.webp' },
-  { input: 'portfolio/IconoLF.png',   output: 'portfolio/IconoLF.webp' },
-  { input: 'portfolio/forever.png',   output: 'portfolio/forever.webp' },
 ]
 
 for (const { input, output } of images) {

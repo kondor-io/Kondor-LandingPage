@@ -1,0 +1,55 @@
+import { useEffect, useRef } from 'react'
+import { quieto } from './movimiento'
+
+export const clamp01 = (x) => Math.min(1, Math.max(0, x))
+export const rampa = (x, a, b) => {
+  const v = clamp01((x - a) / (b - a))
+  return v * v * (3 - 2 * v)
+}
+
+/**
+ * Llama a dibujar(p, e) mientras la sección está en pantalla.
+ * p: avance dentro de la sección fija (0 a 1). e: cuánto entró desde abajo (0 a 1).
+ * El valor persigue al scroll con suavidad, así la rueda del mouse no se siente a saltos.
+ */
+export function useEscena(seccion, dibujar) {
+  const ultimo = useRef(dibujar)
+  ultimo.current = dibujar
+
+  useEffect(() => {
+    if (quieto) return
+    let p = -1
+    let e = -1
+    let cuadro = 0
+    let previo = 0
+
+    const paso = (ahora) => {
+      cuadro = 0
+      const r = seccion.current.getBoundingClientRect()
+      const alto = window.innerHeight
+      const metaP = clamp01(-r.top / Math.max(1, r.height - alto))
+      const metaE = clamp01(1 - r.top / alto)
+      const k = p < 0 ? 1 : 1 - Math.exp(-Math.min(50, ahora - previo) / 90)
+      previo = ahora
+      p += (metaP - p) * k
+      e += (metaE - e) * k
+      const falta = Math.abs(metaP - p) > 0.0004 || Math.abs(metaE - e) > 0.0004
+      if (!falta) { p = metaP; e = metaE }
+      ultimo.current(p, e)
+      if (falta) cuadro = requestAnimationFrame(paso)
+    }
+    const pedir = () => {
+      if (cuadro) return
+      previo = performance.now()
+      cuadro = requestAnimationFrame(paso)
+    }
+    pedir()
+    window.addEventListener('scroll', pedir, { passive: true })
+    window.addEventListener('resize', pedir)
+    return () => {
+      cancelAnimationFrame(cuadro)
+      window.removeEventListener('scroll', pedir)
+      window.removeEventListener('resize', pedir)
+    }
+  }, [seccion])
+}

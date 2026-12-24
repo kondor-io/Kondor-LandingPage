@@ -52,11 +52,7 @@ CTAs iniciales:
 
 - `navbar_desktop_contact`
 - `navbar_mobile_contact`
-- `hero_contact_anchor`
-- `hero_vision_anchor`
-- `cta_section_contact`
-- `cta_section_portfolio`
-- `footer_contact`
+- `hero_projects`
 
 ### `contact_click`
 
@@ -97,7 +93,7 @@ Ubicaciones iniciales:
 
 ### `lead_form_view`
 
-Se dispara cuando se abre el modal de contacto.
+Se dispara una vez, cuando el formulario de la seccion Contacto entra en pantalla.
 
 Parametros:
 
@@ -106,7 +102,7 @@ Parametros:
 
 Valor actual:
 
-- `form_id=contact_modal`
+- `form_id=contact_modal` (se conserva el nombre historico para no cortar los reportes; ya no es un modal)
 
 ### `lead_form_submit`
 
