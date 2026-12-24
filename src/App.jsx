@@ -6,13 +6,13 @@ import ComoTrabajamos from './components/ComoTrabajamos'
 import Equipo from './components/Equipo'
 import Contacto from './components/Contacto'
 import Pie from './components/Pie'
-import LegalModal from './components/LegalModal'
 import { initAnalytics, initializeAttribution, trackContactClick, trackCtaClick, trackPageView } from './lib/analytics'
 
 export default function App() {
   const [deDia, setDeDia] = useState(false)
   const [origenContacto, setOrigenContacto] = useState(null)
   const [legal, setLegal] = useState(null)
+  const [LegalModal, setLegalModal] = useState(null)
 
   useEffect(() => {
     initializeAttribution()
@@ -29,6 +29,14 @@ export default function App() {
     if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
   }, [])
 
+  // Se descarga aparte: es texto largo y casi nadie lo abre
+  const abrirLegal = (tipo) => {
+    setLegal(tipo)
+    import('./components/LegalModal')
+      .then((m) => setLegalModal(() => m.default))
+      .catch((error) => console.warn('No se pudo abrir el texto legal', error))
+  }
+
   const alContactar = (id, texto, lugar) => {
     setOrigenContacto(id)
     trackCtaClick({ cta_id: id, cta_label: texto, cta_destination: '#contacto', location: lugar })
@@ -43,10 +51,10 @@ export default function App() {
         <Proyectos />
         <ComoTrabajamos />
         <Equipo />
-        <Contacto origen={origenContacto} alVerPrivacidad={() => setLegal('privacidad')} />
+        <Contacto origen={origenContacto} alVerPrivacidad={() => abrirLegal('privacidad')} />
       </main>
-      <Pie alAbrirLegal={setLegal} />
-      <LegalModal type={legal} onClose={() => setLegal(null)} />
+      <Pie alAbrirLegal={abrirLegal} />
+      {LegalModal && <LegalModal type={legal} onClose={() => setLegal(null)} />}
     </>
   )
 }
