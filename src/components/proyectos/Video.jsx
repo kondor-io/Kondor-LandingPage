@@ -8,8 +8,8 @@ export default function Video({ nombre, alt, activo = true }) {
   useEffect(() => {
     if (quieto || !activo) return
     const el = video.current
-    const vigia = new IntersectionObserver(([entrada]) => {
-      if (!entrada.isIntersecting) { el.pause(); return }
+    const vigia = new IntersectionObserver((entradas) => {
+      if (!entradas.at(-1).isIntersecting) { el.pause(); return }
       el.currentTime = 0
       el.play().catch((error) => {
         if (error.name !== 'NotAllowedError') return

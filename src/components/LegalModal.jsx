@@ -1,6 +1,4 @@
-import { useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { X } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 
 const LEGAL_CONTENT = {
   privacidad: {
@@ -81,79 +79,47 @@ const LEGAL_CONTENT = {
   },
 }
 
+/** <dialog> nativo: encierra el foco, cierra con Escape y devuelve el foco a quien lo abrió. */
 export default function LegalModal({ type, onClose }) {
+  const cuadro = useRef(null)
   const content = LEGAL_CONTENT[type]
 
   useEffect(() => {
     if (!content) return
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = prev }
+    const el = cuadro.current
+    el.showModal()
+    el.scrollTop = 0
+    const previo = document.documentElement.style.overflow
+    document.documentElement.style.overflow = 'hidden'
+    return () => {
+      document.documentElement.style.overflow = previo
+      el.close()
+    }
   }, [content])
 
-  useEffect(() => {
-    const handler = (e) => { if (e.key === 'Escape') onClose() }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-  }, [onClose])
-
   return (
-    <AnimatePresence>
+    <dialog
+      ref={cuadro}
+      className="legal"
+      aria-labelledby="legal-titulo"
+      onCancel={(e) => { e.preventDefault(); onClose() }}
+      onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
+    >
       {content && (
-        <>
-          {/* Backdrop */}
-          <motion.div
-            key="backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[200] bg-black/70 backdrop-blur-sm"
-            onClick={onClose}
-          />
-
-          {/* Panel */}
-          <motion.div
-            key="panel"
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 40 }}
-            transition={{ duration: 0.3, ease: 'easeOut' }}
-            className="fixed inset-x-4 bottom-0 top-16 z-[201] mx-auto max-w-2xl overflow-hidden rounded-t-2xl border border-white/10 bg-[#1E1E24] shadow-2xl sm:inset-x-6 md:inset-x-auto md:left-1/2 md:top-12 md:-translate-x-1/2 md:rounded-2xl"
-            role="dialog"
-            aria-modal="true"
-            aria-label={content.title}
-          >
-            {/* Header */}
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[#1E1E24]/90 px-6 py-4 backdrop-blur-md">
-              <h2 className="text-base font-bold text-white">{content.title}</h2>
-              <button
-                onClick={onClose}
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-white/60 transition-colors hover:border-white/25 hover:text-white"
-                aria-label="Cerrar"
-              >
-                <X size={15} />
-              </button>
-            </div>
-
-            {/* Body */}
-            <div className="overflow-y-auto px-6 py-6" style={{ maxHeight: 'calc(100% - 61px)' }}>
-              <p className="mb-6 text-xs text-white/40">Última actualización: {content.updated}</p>
-              <div className="space-y-6">
-                {content.sections.map((section) => (
-                  <div key={section.heading}>
-                    <h3 className="mb-2 text-sm font-semibold text-white">{section.heading}</h3>
-                    <p className="whitespace-pre-line text-base leading-relaxed text-white/75">{section.body}</p>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-8 border-t border-white/10 pt-6">
-                <p className="text-xs text-white/30">© 2026 Kondor. Todos los derechos reservados.</p>
-              </div>
-            </div>
-          </motion.div>
-        </>
+        <div>
+          <header>
+            <h2 id="legal-titulo">{content.title}</h2>
+            <button type="button" onClick={onClose}>Cerrar</button>
+          </header>
+          <p>Última actualización: {content.updated}</p>
+          {content.sections.map((s) => (
+            <section key={s.heading}>
+              <h3>{s.heading}</h3>
+              <p>{s.body}</p>
+            </section>
+          ))}
+        </div>
       )}
-    </AnimatePresence>
+    </dialog>
   )
 }

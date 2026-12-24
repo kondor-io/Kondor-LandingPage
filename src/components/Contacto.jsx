@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Condor from './Condor'
 import FormularioContacto from './FormularioContacto'
 import { trackContactClick, trackLeadFormView } from '../lib/analytics'
@@ -7,12 +7,13 @@ import { trackContactClick, trackLeadFormView } from '../lib/analytics'
 export default function Contacto({ origen, alVerPrivacidad }) {
   const seccion = useRef(null)
   const cielo = useRef(null)
+  const [sin3d, setSin3d] = useState(false)
   const origenActual = useRef(origen)
   origenActual.current = origen
 
   useEffect(() => {
-    const vigia = new IntersectionObserver(([entrada]) => {
-      if (!entrada.isIntersecting) return
+    const vigia = new IntersectionObserver((entradas) => {
+      if (!entradas.at(-1).isIntersecting) return
       vigia.disconnect()
       trackLeadFormView({ form_id: 'contact_modal', cta_id: origenActual.current })
     }, { threshold: 0.3 })
@@ -26,9 +27,9 @@ export default function Contacto({ origen, alVerPrivacidad }) {
   }
 
   return (
-    <section id="contacto" ref={seccion} className="contacto">
+    <section id="contacto" ref={seccion} className={sin3d ? 'contacto sin-3d' : 'contacto'}>
       <div ref={cielo} className="cielo" />
-      <Condor modo="contacto" seccion={seccion} alCambiar={alCambiar} />
+      <Condor modo="contacto" seccion={seccion} alCambiar={alCambiar} alFallar={() => setSin3d(true)} />
       <div className="contacto-texto">
         <h2 className="titulo">Contanos qué necesitás</h2>
         <p className="bajada">

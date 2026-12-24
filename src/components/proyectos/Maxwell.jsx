@@ -13,7 +13,7 @@ const PLANILLAS = Array.from({ length: 26 }, (_, i) => ({
 }))
 const REPORTES = ['Reporte del mes', 'Horas trabajadas']
 
-function Planillas() {
+function Planillas({ sinEscenas }) {
   const seccion = useRef(null)
   const mesa = useRef(null)
   const hojas = useRef([])
@@ -23,22 +23,28 @@ function Planillas() {
     const ancho = mesa.current.clientWidth
     const alto = mesa.current.clientHeight
     const llegaron = [0, 0]
+    // Se mide todo antes de mover nada, para no recalcular la página hoja por hoja
+    const destinos = reportes.current.map((li) => {
+      const papel = li.firstElementChild
+      return {
+        x: li.offsetLeft + papel.offsetLeft + papel.offsetWidth / 2,
+        y: li.offsetTop + papel.offsetTop + papel.offsetHeight / 2,
+      }
+    })
     hojas.current.forEach((h, i) => {
       const d = PLANILLAS[i]
       const v = rampa(p, 0.08 + d.demora, 0.42 + d.demora)
-      const r = reportes.current[d.reporte].firstElementChild
-      const destinoX = r.offsetLeft + r.parentElement.offsetLeft + r.offsetWidth / 2
-      const destinoY = r.offsetTop + r.parentElement.offsetTop + r.offsetHeight / 2
+      const destino = destinos[d.reporte]
       const x = d.x * ancho
       const y = d.y * alto + (1 - e) * 260 * (0.4 + azar(i + 9))
       const arco = Math.sin(v * Math.PI) * -90
       h.style.transform =
-        `translate(-50%, -50%) translate3d(${x + (destinoX - x) * v}px, ${y + (destinoY - y) * v + arco}px, 0) rotate(${d.giro * (1 - v)}deg) scale(${1 - v * 0.35})`
+        `translate(-50%, -50%) translate3d(${x + (destino.x - x) * v}px, ${y + (destino.y - y) * v + arco}px, 0) rotate(${d.giro * (1 - v)}deg) scale(${1 - v * 0.35})`
       h.style.opacity = 1 - rampa(v, 0.88, 1)
       llegaron[d.reporte] += rampa(v, 0.85, 1)
     })
     reportes.current.forEach((r, i) => r.style.setProperty('--lleno', llegaron[i] / 13))
-  })
+  }, !sinEscenas)
 
   return (
     <div ref={seccion} className="planillas">
@@ -68,14 +74,14 @@ function Planillas() {
   )
 }
 
-function Sitio() {
+function Sitio({ sinEscenas }) {
   const seccion = useRef(null)
   const marco = useRef(null)
   useEscena(seccion, (p, e) => {
     const v = rampa(e, 0.25, 1)
     marco.current.style.transform = `scale(${0.5 + v * 0.5}) rotate(${(1 - v) * -5}deg)`
     marco.current.style.borderRadius = `${(1 - v) * 2}rem`
-  })
+  }, !sinEscenas)
   return (
     <figure ref={seccion} className="maxwell-sitio">
       <div ref={marco}>
@@ -86,11 +92,11 @@ function Sitio() {
   )
 }
 
-export default function Maxwell() {
+export default function Maxwell({ sinEscenas }) {
   return (
     <article className="maxwell">
-      <Planillas />
-      <Sitio />
+      <Planillas sinEscenas={sinEscenas} />
+      <Sitio sinEscenas={sinEscenas} />
     </article>
   )
 }

@@ -64,7 +64,7 @@ export function montarCondor({ canvas, seccion, modo, alCambiar }) {
     camara.updateProjectionMatrix()
     altoVista = 2 * camara.position.z * Math.tan(THREE.MathUtils.degToRad(15))
     anchoVista = altoVista * camara.aspect
-    movil = w <= 760
+    movil = w <= 760 && (contacto || h > w) // acostado hay lugar para la K al costado
   }
 
   const leerScroll = () => {
@@ -212,7 +212,7 @@ export function montarCondor({ canvas, seccion, modo, alCambiar }) {
   let previo = performance.now()
   let t = 0
   let visible = true
-  const vigia = new IntersectionObserver(([e]) => { visible = e.isIntersecting })
+  const vigia = new IntersectionObserver((entradas) => { visible = entradas.at(-1).isIntersecting })
   vigia.observe(canvas)
 
   renderer.setAnimationLoop((ahora) => {

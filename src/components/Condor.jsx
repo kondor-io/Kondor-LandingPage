@@ -10,8 +10,8 @@ export default function Condor({ modo, seccion, alCambiar, alFallar }) {
     let cancelado = false
     let desmontar
 
-    const cerca = new IntersectionObserver(async ([entrada]) => {
-      if (!entrada.isIntersecting) return
+    const cerca = new IntersectionObserver(async (entradas) => {
+      if (!entradas.at(-1).isIntersecting) return
       cerca.disconnect()
       try {
         const { montarCondor } = await import('../condor/escena.js')

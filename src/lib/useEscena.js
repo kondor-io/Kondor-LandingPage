@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { quieto } from './movimiento'
 
 export const clamp01 = (x) => Math.min(1, Math.max(0, x))
@@ -7,17 +7,29 @@ export const rampa = (x, a, b) => {
   return v * v * (3 - 2 * v)
 }
 
+const BAJA = '(max-height: 560px)'
+const escuchar = (avisar) => {
+  const m = window.matchMedia(BAJA)
+  m.addEventListener('change', avisar)
+  return () => m.removeEventListener('change', avisar)
+}
+
+/** Sin escenas fijas: animaciones apagadas, o pantalla tan baja que el contenido no entraría. */
+export function useSinEscenas() {
+  return useSyncExternalStore(escuchar, () => quieto || window.matchMedia(BAJA).matches, () => false)
+}
+
 /**
  * Llama a dibujar(p, e) mientras la sección está en pantalla.
  * p: avance dentro de la sección fija (0 a 1). e: cuánto entró desde abajo (0 a 1).
  * El valor persigue al scroll con suavidad, así la rueda del mouse no se siente a saltos.
  */
-export function useEscena(seccion, dibujar) {
+export function useEscena(seccion, dibujar, activa = true) {
   const ultimo = useRef(dibujar)
   ultimo.current = dibujar
 
   useEffect(() => {
-    if (quieto) return
+    if (quieto || !activa) return
     let p = -1
     let e = -1
     let cuadro = 0
@@ -51,5 +63,5 @@ export function useEscena(seccion, dibujar) {
       window.removeEventListener('scroll', pedir)
       window.removeEventListener('resize', pedir)
     }
-  }, [seccion])
+  }, [seccion, activa])
 }

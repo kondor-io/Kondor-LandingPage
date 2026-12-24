@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react'
-import { quieto } from '../../lib/movimiento'
 import { rampa, useEscena } from '../../lib/useEscena'
 import Video from './Video'
 
@@ -9,7 +8,7 @@ const PARTES = [
   { titulo: 'La administración', texto: 'El equipo de MAPS aprueba altas y publica noticias eligiendo quién las ve.', img: 'maps-administracion', alt: 'Listado de noticias en el panel de administración' },
 ]
 
-export default function Maps() {
+export default function Maps({ sinEscenas }) {
   const seccion = useRef(null)
   const ventanas = useRef([])
   const [activo, setActivo] = useState(0)
@@ -30,7 +29,7 @@ export default function Maps() {
       v.style.visibility = falta >= 1 ? 'hidden' : 'visible'
       v.style.setProperty('--sombra', Math.min(0.55, paso * 0.3))
     })
-  })
+  }, !sinEscenas)
 
   return (
     <article ref={seccion} className="maps">
@@ -40,12 +39,13 @@ export default function Maps() {
           <p>Un sitio público y una intranet que funcionan como un mismo sistema.</p>
           <ol>
             {PARTES.map((x, i) => (
-              <li key={x.img} className={quieto || i === activo ? 'activo' : undefined}>
+              <li key={x.img} className={sinEscenas || i === activo ? 'activo' : undefined}>
                 <h4>{x.titulo}</h4>
                 <p>{x.texto}</p>
               </li>
             ))}
           </ol>
+          <p className="credito">Mapa: © OpenStreetMap, © CARTO</p>
         </div>
         <div className="ventanas">
           {PARTES.map((x, i) => (

@@ -63,12 +63,14 @@ body {
 
 /* ── Inicio ── */
 .vuelo { height: 300vh; }
-.escena { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+/* lvh: en el celular cubre también el lugar que deja la barra del navegador al esconderse */
+.escena { --barra-movil: 0px; position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
+@supports (height: 100lvh) { .escena { --barra-movil: calc(100lvh - 100svh); } }
 .cielo { position: absolute; inset: 0; opacity: 0; background: linear-gradient(#a9bfd4, #dce4ec 70%, var(--claro)); }
 .condor { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .4s; }
 .condor.listo { opacity: 1; }
 .vuelo.sin-3d { height: auto; }
-.sin-3d .texto-vuelo { display: none; }
+.sin-3d .texto-vuelo, .contacto.sin-3d .condor { display: none; }
 .texto-inicio { position: absolute; z-index: 2; left: var(--margen); top: 50%; translate: 0 -50%; width: min(46vw, 44rem); }
 .texto-inicio h1 {
   font-weight: 600;
@@ -83,7 +85,7 @@ body {
   position: absolute;
   z-index: 2;
   left: var(--margen);
-  bottom: clamp(1.75rem, 6vh, 4rem);
+  bottom: calc(clamp(1.75rem, 6vh, 4rem) + var(--barra-movil));
   max-width: 21ch;
   font-size: clamp(1.5rem, 2.4vw, 2.5rem);
   font-weight: 500;
@@ -108,6 +110,7 @@ body {
 /* Cada proyecto es una escena que queda fija mientras el scroll la mueve */
 .fija { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 
+.medicina :focus-visible, .maxwell :focus-visible { outline-color: #fff; }
 .medicina { height: 460vh; background: #00797b; color: #fff; }
 .medicina .fija { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 2rem; align-items: center; padding-inline: var(--margen); }
 .medicina-logo { width: clamp(3.5rem, 11vh, 7rem); height: auto; margin-bottom: clamp(1rem, 3vh, 2rem); }
@@ -115,7 +118,7 @@ body {
 .medicina .medicina-texto h3 + p { font-size: clamp(1.1rem, 1.4vw, 1.4rem); }
 .roles { margin-top: clamp(1.25rem, 4vh, 2.5rem); }
 .roles li { min-height: 2.9rem; }
-.roles button, .roles strong { font-size: clamp(1.4rem, 2vw, 2rem); font-weight: 600; line-height: 1.3; opacity: .6; transition: opacity .3s; }
+.roles button, .roles strong { font-size: clamp(1.4rem, 2vw, 2rem); font-weight: 600; line-height: 1.3; opacity: .75; transition: opacity .3s; }
 .roles button:hover, .roles .activo button, .roles .activo strong { opacity: 1; }
 .roles span { display: grid; grid-template-rows: 0fr; max-height: 0; overflow: hidden; transition: max-height .4s; }
 .roles .activo span { max-height: 4rem; }
@@ -145,6 +148,7 @@ body {
 .maps li.activo { opacity: 1; translate: none; }
 .maps li h4 { font-size: clamp(1.5rem, 2.1vw, 2.125rem); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; }
 .maps li p { margin-top: .75rem; max-width: 34ch; }
+.credito { margin-top: 1.5rem; font-size: .95rem; color: var(--gris); }
 .ventanas { display: grid; perspective: 1600px; }
 .ventana { grid-area: 1 / 1; position: relative; border-radius: .9rem; box-shadow: 0 2.5rem 5rem -2rem #1e1e2480; will-change: transform; }
 .ventana img, .ventana video { display: block; width: 100%; height: auto; border-radius: inherit; }
@@ -266,9 +270,9 @@ body {
 
 /* Ventanas más altas que anchas: el texto arriba y el producto abajo, a todo el ancho */
 @media (min-width: 761px) and (max-aspect-ratio: 1 / 1) {
-  .medicina .fija, .maps .fija { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 4rem; }
+  .medicina .fija, .maps .fija { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 2.5rem; }
   .telefonos { height: auto; }
-  .telefono { height: min(54vh, 46rem); }
+  .telefono { height: min(47vh, 46rem); }
   .maps ol { min-height: 9rem; margin-top: 2.5rem; }
   .maxwell-texto { width: min(100%, 34rem); }
   .mesa { inset: 32% var(--margen) 4vh; }
@@ -289,7 +293,7 @@ body {
   }
   .menu.abierto a { padding-block: .5rem; }
 
-  .texto-inicio { top: auto; bottom: 2rem; translate: none; width: auto; right: var(--margen); }
+  .texto-inicio { top: auto; bottom: calc(2rem + var(--barra-movil)); translate: none; width: auto; right: var(--margen); }
   .texto-inicio p { margin-top: 1rem; }
   .texto-inicio .boton { margin-top: 1.5rem; }
 
@@ -300,7 +304,8 @@ body {
   .medicina .medicina-texto h3 + p { margin-top: .6rem; font-size: 1.05rem; line-height: 1.3; }
   .roles { display: flex; flex-wrap: wrap; column-gap: 1.1rem; position: relative; margin-top: .9rem; padding-bottom: 3rem; }
   .roles li { min-height: 0; }
-  .roles button { font-size: 1.1rem; }
+  .roles button { font-size: 1.1rem; opacity: 1; }
+  .roles .activo button { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .35em; }
   .roles span { position: absolute; left: 0; bottom: 0; height: 2.8rem; max-height: none; opacity: 0; line-height: 1.3; transition: opacity .3s; }
   .roles .activo span { opacity: 1; max-height: none; }
   .telefonos { height: auto; align-self: start; }
@@ -330,9 +335,30 @@ body {
   .equipo ul { grid-template-columns: 1fr 1fr; row-gap: 2rem; }
 
   .contacto { display: block; padding-top: 0; }
+  .contacto.sin-3d { padding-top: var(--aire); }
   .contacto .condor { position: relative; height: 52vh; height: 52svh; margin-inline: calc(var(--margen) * -1); width: 100vw; max-width: none; }
   .contacto-texto { width: auto; }
   .formulario { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Celular acostado */
+@media (max-height: 560px) and (orientation: landscape) {
+  .texto-inicio { top: 54%; bottom: auto; right: auto; translate: 0 -50%; width: 50vw; }
+  .texto-inicio h1 { font-size: min(4.6vw, 10vh); }
+  .texto-inicio p { margin-top: .75rem; font-size: 1rem; }
+  .texto-inicio .boton { margin-top: 1rem; padding-block: .6rem; }
+}
+
+/* ── Legales ── */
+.legal { width: min(100% - 2rem, 44rem); max-height: min(100% - 4rem, 50rem); margin: auto; overflow-y: auto; border-radius: .75rem; background: #fff; color: var(--noche); }
+.legal::backdrop { background: #111114cc; }
+.legal > div { padding: 0 clamp(1.25rem, 4vw, 2.5rem) 2.5rem; }
+.legal header { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 1.25rem; background: #fff; }
+.legal h2 { font-size: 1.75rem; font-weight: 600; line-height: 1.1; letter-spacing: -.02em; }
+.legal header button { font-weight: 600; }
+.legal > div > p { color: var(--gris); }
+.legal section { margin-top: 1.75rem; }
+.legal h3 { font-weight: 600; }
+.legal section p { margin-top: .35rem; white-space: pre-line; }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

@@ -1,14 +1,13 @@
 import { useRef, useState } from 'react'
-import { quieto } from '../../lib/movimiento'
 import { rampa, useEscena } from '../../lib/useEscena'
 
 const ROLES = [
-  { para: 'Estudiantes', que: 'La próxima clase, los parciales y los avisos que les tocan.', img: 'fcm-estudiante', recorre: 0.9, alt: 'Inicio de estudiante con la próxima clase, fechas y avisos' },
-  { para: 'Administración', que: 'Un aviso llega solo a quien corresponde.', img: 'fcm-administracion', recorre: 0.42, alt: 'Pantalla para publicar un aviso y elegir a quién le llega' },
-  { para: 'Personal', que: 'Pedidos, traslados y licencias en un solo lugar.', img: 'fcm-personal', recorre: 1, alt: 'Inicio del personal con un pedido para responder' },
+  { para: 'Estudiantes', que: 'La próxima clase, los parciales y los avisos que les tocan.', img: 'fcm-estudiante', alto: 2498, pie: 117, recorre: 0.9, alt: 'Inicio de estudiante con la próxima clase, fechas y avisos' },
+  { para: 'Administración', que: 'Un aviso llega solo a quien corresponde.', img: 'fcm-administracion', alto: 3246, pie: 246, recorre: 0.42, alt: 'Pantalla para publicar un aviso y elegir a quién le llega' },
+  { para: 'Personal', que: 'Pedidos, traslados y licencias en un solo lugar.', img: 'fcm-personal', alto: 1603, pie: 117, recorre: 1, alt: 'Inicio del personal con un pedido para responder' },
 ]
 
-export default function Medicina() {
+export default function Medicina({ sinEscenas }) {
   const seccion = useRef(null)
   const telefonos = useRef([])
   const [activo, setActivo] = useState(0)
@@ -40,7 +39,7 @@ export default function Medicina() {
       const sobra = Math.max(0, contenido.offsetHeight + pantalla.lastElementChild.offsetHeight - pantalla.clientHeight)
       contenido.style.transform = `translate3d(0, ${-sobra * ROLES[i].recorre * avance}px, 0)`
     })
-  })
+  }, !sinEscenas)
 
   const irA = (i) => {
     const el = seccion.current
@@ -60,8 +59,8 @@ export default function Medicina() {
           </p>
           <ul className="roles">
             {ROLES.map((r, i) => (
-              <li key={r.para} className={quieto || i === activo ? 'activo' : undefined}>
-                {quieto
+              <li key={r.para} className={sinEscenas || i === activo ? 'activo' : undefined}>
+                {sinEscenas
                   ? <strong>{r.para}</strong>
                   : <button type="button" aria-pressed={i === activo} onClick={() => irA(i)}>{r.para}</button>}
                 <span>{r.que}</span>
@@ -73,8 +72,8 @@ export default function Medicina() {
           {ROLES.map((r, i) => (
             <div key={r.img} ref={(el) => { telefonos.current[i] = el }} className="telefono">
               <div className="pantalla">
-                <img src={`/proyectos/${r.img}.webp`} alt={r.alt} />
-                <img src={`/proyectos/${r.img}-pie.webp`} alt="" />
+                <img src={`/proyectos/${r.img}.webp`} alt={r.alt} width="640" height={r.alto} loading="lazy" />
+                <img src={`/proyectos/${r.img}-pie.webp`} alt="" width="640" height={r.pie} loading="lazy" />
               </div>
             </div>
           ))}
