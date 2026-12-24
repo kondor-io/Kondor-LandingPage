@@ -1,40 +1,35 @@
-# Kondor — Software Factory
+# Kondor
 
-> Kondor es una software factory argentina fundada en 2024 que diseña y construye sistemas digitales para pequeñas y medianas empresas en crecimiento.
+> Kondor es una desarrolladora de software argentina. Diseña y construye sistemas a medida para empresas e instituciones.
 
-## About
+Los cuatro socios trabajan directamente con cada cliente.
 
-Kondor combina visión de producto, criterio técnico y buenas prácticas de ingeniería para construir soluciones claras, seguras y escalables. Ayudamos a que organizaciones pequeñas y medianas operen con más estructura, visibilidad y capacidad de crecimiento, con la claridad y disciplina tecnológica que antes parecía reservada para organizaciones mucho más grandes.
+## Proyectos
 
-## Services
+- **Facultad de Ciencias Médicas, UNLP** (en construcción): app con un canal directo con los estudiantes y una herramienta para organizar el trabajo del personal.
+- **MAPS Asesores**: sitio público con buscador de asesores de seguros por ciudad, intranet de productores y panel de administración.
+- **Maxwell S.A.**: consolidación automática de las planillas mensuales de horas del personal en dos reportes, y sitio web.
+- **Club For Ever**: sistema de socios, grupos familiares, cuotas y pagos.
+- **Club de campo La Federala**: sistema de comercialización y control.
 
-- Desarrollo de software a medida
-- Arquitectura de sistemas escalables y seguros
-- Consultoría tecnológica y estrategia digital
-- Plataformas de gestión para pymes
-- Sistemas de pagos y comercialización
-- Plataformas SaaS
-- Sistemas de control y operación para clubes e instituciones
+## Cómo trabaja
 
-## Products & Clients
+1. Mira cómo trabaja hoy la empresa: quién hace qué, con qué planillas y dónde se traba.
+2. Muestra pantallas que se pueden recorrer antes de programar.
+3. Construye por partes, empezando por lo que más tiempo ahorra.
+4. Acompaña el sistema después de publicarlo.
 
-- **Facultad de Ciencias Médicas, UNLP**: app de comunicación con los estudiantes y organización del trabajo del personal, en construcción
-- **MAPS Asesores**: sitio público, intranet de productores y administración
-- **Maxwell S.A.**: automatización de reportes mensuales y sitio web
-- **Club For Ever**: sistema de socios, cuotas y pagos
-- **Club de campo La Federala**: sistema de comercialización y control
+## Equipo
 
-## Team
+- Lucas Legorburu, CEO y cofundador
+- Joaquín E. Rodríguez, COO y cofundador
+- Nicolás Pérez, CTO y cofundador
+- Santiago Talavera, CMO y cofundador
 
-- **Lucas Legorburu** — CEO & Co-Fundador: define la estrategia y alinea prioridades de negocio con la capacidad de ejecución del equipo
-- **Joaquín E. Rodríguez** — COO & Co-Fundador: combina visión de negocio y ejecución, convierte ideas ambiciosas en entregables concretos
-- **Nicolás Pérez** — CTO & Co-Fundador: apasionado por la calidad y la experiencia, diseña flujos que la gente realmente usa
-- **Santiago Talavera** — CMO & Co-Fundador: operación y crecimiento, hace que el mercado entienda el valor en segundos
+## Contacto
 
-## Contact
-
-- Website: https://kondorcorporate.com
-- Email: kondorcorporate@gmail.com
-- LinkedIn: https://www.linkedin.com/company/kondorcorporate/
-- Instagram: https://www.instagram.com/kondor.io/
-- TikTok: https://www.tiktok.com/@kondor.io
+- [Sitio web](https://kondorcorporate.com/)
+- Correo: kondorcorporate@gmail.com
+- [LinkedIn](https://www.linkedin.com/company/kondorcorporate/)
+- [Instagram](https://www.instagram.com/kondor.io/)
+- [TikTok](https://www.tiktok.com/@kondor.io)
