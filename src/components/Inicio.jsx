@@ -19,12 +19,13 @@ export default function Inicio({ alCambiarDia }) {
     cielo.current.style.opacity = dia
     inicio.current.style.opacity = 1 - fuera
     inicio.current.style.visibility = fuera === 1 ? 'hidden' : 'visible'
-    vuelo.current.style.opacity = rampa(m, 0.75, 1) * (1 - (movil ? rampa(p, 1, 1.25) : rampa(p, 0.7, 0.9)))
+    vuelo.current.style.opacity = rampa(m, 0.75, 1) * (1 - (movil ? rampa(p, 1.1, 1.35) : rampa(p, 0.7, 0.9)))
     alCambiarDia(dia > 0.5)
   }
 
   return (
     <section id="inicio" ref={seccion} className={sin3d ? 'vuelo sin-3d' : 'vuelo'}>
+      <div className="parada" />
       <div className="escena">
         <div ref={cielo} className="cielo" />
         <Condor modo="inicio" seccion={seccion} alCambiar={alCambiar} alFallar={() => setSin3d(true)} />

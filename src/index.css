@@ -62,7 +62,7 @@ body {
 .abrir-menu { display: none; padding: .5rem 0 .5rem 1rem; font-weight: 600; }
 
 /* ── Inicio ── */
-.vuelo { height: 300vh; }
+.vuelo { position: relative; height: 300vh; }
 /* lvh: en el celular cubre también el lugar que deja la barra del navegador al esconderse */
 .escena { --barra-movil: 0px; position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
 @supports (height: 100lvh) { .escena { --barra-movil: calc(100lvh - 100svh); } }
@@ -293,6 +293,12 @@ body {
     font-weight: 600;
   }
   .menu.abierto a { padding-block: .5rem; }
+
+  /* La primera deslizada se detiene en el cóndor, así se ve la transformación completa */
+  html { scroll-snap-type: y proximity; }
+  .vuelo:not(.sin-3d) { height: 240vh; }
+  .parada { position: absolute; top: 80vh; height: 1px; width: 1px; scroll-snap-align: start; scroll-snap-stop: always; }
+  .sin-3d .parada { display: none; }
 
   .texto-inicio { top: auto; bottom: calc(2rem + var(--barra-movil)); translate: none; width: auto; right: var(--margen); }
   .texto-inicio p { margin-top: 1rem; }

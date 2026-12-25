@@ -22,9 +22,10 @@ const EJE_Z = new THREE.Vector3(0, 0, 1)
  */
 export function montarCondor({ canvas, seccion, modo, alCambiar }) {
   const contacto = modo === 'contacto'
+  const liviano = matchMedia('(pointer: coarse)').matches || innerWidth <= 760
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.toneMapping = THREE.NeutralToneMapping
-  renderer.shadowMap.enabled = true
+  renderer.shadowMap.enabled = !liviano
 
   const escena = new THREE.Scene()
   const pmrem = new THREE.PMREMGenerator(renderer)
@@ -34,9 +35,8 @@ export function montarCondor({ canvas, seccion, modo, alCambiar }) {
 
   const sol = new THREE.DirectionalLight(0xffffff, 2)
   sol.position.set(-5, 7, 7)
-  sol.castShadow = true
-  const sombra = innerWidth <= 760 ? 1024 : 2048
-  sol.shadow.mapSize.set(sombra, sombra)
+  sol.castShadow = !liviano
+  sol.shadow.mapSize.set(2048, 2048)
   Object.assign(sol.shadow.camera, { left: -7.5, right: 7.5, top: 6, bottom: -6, near: 1, far: 25 })
   sol.shadow.normalBias = 0.02
   sol.shadow.bias = -0.0005
@@ -44,8 +44,8 @@ export function montarCondor({ canvas, seccion, modo, alCambiar }) {
 
   const huesos = crearHuesos()
   const plumas = crearPlumas()
-  const mH = crearMallaHuesos(huesos)
-  const mP = crearMallaPlumas(plumas)
+  const mH = crearMallaHuesos(huesos, liviano)
+  const mP = crearMallaPlumas(plumas, liviano)
   escena.add(mH.malla, mP.malla)
 
   let altoVista = 1
@@ -84,7 +84,7 @@ export function montarCondor({ canvas, seccion, modo, alCambiar }) {
   const leerScroll = () => {
     const r = seccion.getBoundingClientRect()
     // En el celular sigue contando mientras la escena se va, para que el cóndor no desaparezca antes
-    return Math.min(movil ? 1.5 : 1, Math.max(0, -r.top / (r.height - canvas.clientHeight)))
+    return Math.min(movil ? 1.7 : 1, Math.max(0, -r.top / (r.height - canvas.clientHeight)))
   }
 
   const puntero = { x: 0, y: 0 }
@@ -138,7 +138,7 @@ export function montarCondor({ canvas, seccion, modo, alCambiar }) {
     const escK = contacto ? Math.min(1.5, anchoVista / (movil ? 5.2 : 9.4)) : movil ? kMovil.esc : Math.min(1.55, anchoVista / 8.6)
     const escC = contacto ? Math.min(0.8, (anchoVista * (movil ? 0.98 : 0.56)) / ENVERGADURA) : movil ? Math.max(0.29, anchoVista / 13.2) : Math.min(1, (anchoVista * 0.84) / ENVERGADURA)
     const viaje = suave(rampa(m, 0.05, 0.7))
-    const salida = contacto ? 0 : movil ? rampa(p, 0.75, 1.5) : rampa(p, 0.45, 1)
+    const salida = contacto ? 0 : movil ? rampa(p, 0.8, 1.6) : rampa(p, 0.45, 1)
     const centroX = contacto && !movil ? anchoVista * 0.25 : 0
 
     if (contacto) posK.set(centroX, 0, 0)
@@ -215,7 +215,7 @@ export function montarCondor({ canvas, seccion, modo, alCambiar }) {
     sol.intensity = lerp(2, 3.1, dia)
     escena.environmentIntensity = lerp(0.36, 0.62, dia)
 
-    alCambiar({ m, dia, p, movil })
+    if (!quieto) alCambiar({ m, dia, p, movil })
   }
 
   let p = leerScroll()
@@ -223,39 +223,45 @@ export function montarCondor({ canvas, seccion, modo, alCambiar }) {
   const leerDestino = () => (contacto
     ? Number(seccion.getBoundingClientRect().top > innerHeight * 0.35)
     : Number(leerScroll() > 0.02))
-  // Si el scroll va más rápido que la transformación, la apura para que no se pierda
-  const alcanzar = (k) => {
+  // Si el scroll va más rápido que la transformación, la apura un poco, sin que llegue a verse cortada
+  const alcanzar = (k, dt) => {
+    const max = liviano ? (dt / DURACION) * 1.2 : 1
     if (contacto) {
       const tope = 1 - rampa(-seccion.getBoundingClientRect().top / innerHeight, -0.25, 0.3)
-      if (m > tope) m += (tope - m) * k
+      if (m > tope) m -= Math.min(max, (m - tope) * k)
     } else {
       const piso = rampa(p, 0.15, 0.85)
-      if (m < piso) m += (piso - m) * k
+      if (m < piso) m += Math.min(max, (piso - m) * k)
     }
   }
   let m = leerDestino()
+  let fundido = m // con las animaciones apagadas, un fundido suave en lugar de la transformación
   let previo = performance.now()
   let t = 0
   let visible = true
   const vigia = new IntersectionObserver((entradas) => { visible = entradas.at(-1).isIntersecting })
   vigia.observe(canvas)
 
-  // Se dibujan una vez las plumas para que no se preparen recién a mitad de la transformación
-  mP.malla.visible = true
-  renderer.render(escena, camara)
-
-  // Si el equipo no llega a dibujar fluido, se baja la definición de a pasos
-  let lentos = 0
-  const cuidarFluidez = (ms) => {
-    lentos = ms > 24 && ms < 200 ? lentos + 1 : Math.max(0, lentos - 1)
-    if (lentos < 20 || definicion <= 1) return
-    lentos = 0
-    definicion = Math.max(1, definicion - 0.5)
+  // Antes de mostrar nada se dibuja el cóndor entero: deja todo preparado y mide la potencia del
+  // equipo, para elegir la definición ahora y no en medio de la transformación
+  const gl = renderer.getContext()
+  const pixel = new Uint8Array(4)
+  const cronometrar = () => {
+    const inicio = performance.now()
+    renderer.render(escena, camara)
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel) // espera a que la placa termine
+    return performance.now() - inicio
+  }
+  actualizar(1, p, 0)
+  cronometrar()
+  const ms = Math.min(cronometrar(), cronometrar(), cronometrar())
+  if (ms > 7) {
+    definicion = Math.min(definicion, ms > 14 ? 1 : 1.5)
     medir()
   }
+  actualizar(m, p, 0)
 
   renderer.setAnimationLoop((ahora) => {
-    if (visible) cuidarFluidez(ahora - previo)
     const dt = Math.min(0.1, Math.max(0, (ahora - previo) / 1000))
     previo = ahora
     if (!visible) return
@@ -263,8 +269,16 @@ export function montarCondor({ canvas, seccion, modo, alCambiar }) {
     const k = quieto ? 1 : 1 - Math.exp(-dt * 9)
     p += (leerScroll() - p) * k
     const destino = leerDestino()
-    m = quieto ? destino : clamp01(m + Math.sign(destino - m) * (dt / DURACION))
-    if (!quieto) alcanzar(k)
+    if (quieto) {
+      if (fundido !== destino) canvas.style.transition = 'none' // la opacidad la lleva el fundido
+      fundido = clamp01(fundido + Math.sign(destino - fundido) * Math.min(dt / 0.9, Math.abs(destino - fundido)))
+      m = fundido < 0.5 ? 0 : 1
+      canvas.style.opacity = suave(Math.abs(fundido * 2 - 1))
+      alCambiar({ m: fundido, dia: suave(fundido), p, movil })
+    } else {
+      m = clamp01(m + Math.sign(destino - m) * (dt / DURACION))
+      alcanzar(k, dt)
+    }
     mirada.x += (puntero.x - mirada.x) * k * 0.5
     mirada.y += (puntero.y - mirada.y) * k * 0.5
     actualizar(m, p, t)

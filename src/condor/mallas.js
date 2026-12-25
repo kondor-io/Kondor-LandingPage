@@ -1,5 +1,7 @@
 import * as THREE from 'three'
 
+// liviano: versión para celulares, con unas diez veces menos geometría y sin descartar píxeles
+
 const instanciado = (cuantos, n) => {
   const a = new THREE.InstancedBufferAttribute(new Float32Array(cuantos * n), n)
   a.setUsage(THREE.DynamicDrawUsage)
@@ -18,10 +20,10 @@ function armar(geo, material, inyectar) {
 }
 
 /* ── Huesos ── */
-export function crearMallaHuesos(huesos) {
-  const RADIAL = 28
-  const CAP = 8
-  const LARGO = 18
+export function crearMallaHuesos(huesos, liviano) {
+  const RADIAL = liviano ? 22 : 28
+  const CAP = liviano ? 6 : 8
+  const LARGO = liviano ? 10 : 18
   const perfil = [] // (t a lo largo, avance de la tapa, radio)
   for (let i = 0; i <= CAP; i++) {
     const g = (i / CAP) * Math.PI * 0.5
@@ -104,9 +106,9 @@ export function crearMallaHuesos(huesos) {
 }
 
 /* ── Plumas ── */
-export function crearMallaPlumas(plumas) {
-  const LARGO = 16
-  const ANCHO = 6
+export function crearMallaPlumas(plumas, liviano) {
+  const LARGO = liviano ? 6 : 16
+  const ANCHO = liviano ? 2 : 6
   const pos = []
   const idx = []
   for (let i = 0; i <= LARGO; i++) {
@@ -172,7 +174,7 @@ export function crearMallaPlumas(plumas) {
     }
   `
   const pintar = /* glsl */ `
-    deshilachar();
+    ${liviano ? '' : 'deshilachar();'}
     float u = vUV.x, t = vUV.y;
     vec3 col = vTinte;
     const vec3 claro = vec3(0.56, 0.55, 0.53);
@@ -184,9 +186,9 @@ export function crearMallaPlumas(plumas) {
       col = mix(col, claro, smoothstep(0.42, 0.62, t + 0.16 * (vTipo.z - 0.5)));
     }
     // Barbas finas; se desvanecen antes de generar moiré
-    float fase = barba() * 210.0;
+    ${liviano ? '' : `float fase = barba() * 210.0;
     float nitidez = 1.0 - smoothstep(0.6, 2.4, fwidth(fase));
-    col *= 1.0 + 0.16 * sin(fase) * nitidez;
+    col *= 1.0 + 0.16 * sin(fase) * nitidez;`}
     col *= 0.9 + 0.2 * azar(floor(barba() * 14.0));
     // Raquis
     float raquis = 1.0 - smoothstep(0.03, 0.09, abs(u));
