@@ -13,7 +13,7 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['"Familjen Grotesk"', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
         glow: '0 0 80px -20px rgba(237, 73, 47, 0.55)',

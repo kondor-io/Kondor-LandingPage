@@ -18,10 +18,11 @@ Kondor combina visión de producto, criterio técnico y buenas prácticas de ing
 
 ## Products & Clients
 
-- **Maps Organización**: plataforma en partnership activo
+- **Facultad de Ciencias Médicas, UNLP**: app de comunicación con los estudiantes y organización del trabajo del personal, en construcción
+- **MAPS Asesores**: sitio público, intranet de productores y administración
+- **Maxwell S.A.**: automatización de reportes mensuales y sitio web
+- **Club For Ever**: sistema de socios, cuotas y pagos
 - **Club de campo La Federala**: sistema de comercialización y control
-- **Club For Ever**: sistema de pagos y gestión
-- **TakeOff** (próximamente): planificador de viajes inteligente
 
 ## Team
 

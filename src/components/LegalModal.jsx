@@ -1,39 +1,47 @@
-import { useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { X } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 
 const LEGAL_CONTENT = {
   privacidad: {
-    title: 'Política de Privacidad',
+    title: 'Política de privacidad',
+    updated: 'diciembre de 2026',
     sections: [
       {
-        heading: '1. Información que recopilamos',
-        body: 'Recopilamos la información que usted nos proporciona directamente al completar nuestro formulario de contacto: nombre, dirección de correo electrónico, y el contenido del mensaje. No recopilamos información de forma automática más allá de lo estrictamente necesario para el funcionamiento del sitio.',
+        heading: '1. Quiénes somos',
+        body: 'Este sitio es de Kondor, una desarrolladora de software argentina. Somos responsables de los datos que nos dejás acá. Para cualquier tema relacionado, escribinos a kondorcorporate@gmail.com.',
       },
       {
-        heading: '2. Uso de la información',
-        body: 'Utilizamos la información recopilada exclusivamente para responder a sus consultas y solicitudes de contacto. No compartimos, vendemos ni cedemos sus datos personales a terceros con fines comerciales.',
+        heading: '2. Qué datos recibimos',
+        body: 'Los que escribís en el formulario: nombre, correo, empresa (si la completás) y mensaje.\n\nJunto con el mensaje guardamos cómo llegaste al sitio: por ejemplo, desde qué red, campaña o página, y qué botón usaste para contactarnos.',
       },
       {
-        heading: '3. Almacenamiento y seguridad',
-        body: 'Los mensajes enviados a través del formulario de contacto son procesados mediante Formspree y almacenados de forma segura. Tomamos medidas razonables para proteger su información contra acceso no autorizado.',
+        heading: '3. Para qué los usamos',
+        body: 'Para responderte, dar seguimiento a la conversación y saber qué canales nos traen consultas. No vendemos tus datos ni los usamos para mandarte publicidad de terceros.',
       },
       {
-        heading: '4. Cookies',
-        body: 'Este sitio no utiliza cookies de seguimiento ni de publicidad. Únicamente pueden existir cookies técnicas necesarias para el funcionamiento básico del sitio.',
+        heading: '4. Qué queda guardado en tu navegador',
+        body: 'Guardamos en tu navegador el origen de tu visita, que tomamos en cuenta durante 90 días, y la página por la que entraste, hasta que cerrás la pestaña. Podés borrarlos cuando quieras desde la configuración del navegador.\n\nEl sitio también carga Google Tag Manager, que nos permite medir el uso con herramientas como Google Analytics. Esas herramientas pueden usar cookies y recibir datos como tu dirección IP, el tipo de dispositivo y las páginas que ves. No les enviamos lo que escribís en el formulario. Podés bloquearlas desde tu navegador y el sitio va a seguir funcionando.',
       },
       {
-        heading: '5. Sus derechos',
-        body: 'Usted tiene derecho a acceder, rectificar o eliminar sus datos personales en cualquier momento. Para ejercer estos derechos, contáctenos en kondorcorporate@gmail.com.',
+        heading: '5. Con quién los compartimos',
+        body: 'Solo con los servicios que hacen funcionar el sitio: Vercel (alojamiento), Supabase (base de datos de consultas), Formspree (aviso por correo de cada consulta) y Google (tipografías y medición). Algunos de ellos pueden procesar los datos fuera de la Argentina.\n\nTambién podríamos entregarlos si una autoridad competente lo exige por ley.',
       },
       {
-        heading: '6. Contacto',
-        body: 'Para cualquier consulta relacionada con esta política, puede contactarnos en: kondorcorporate@gmail.com',
+        heading: '6. Cuánto tiempo los guardamos',
+        body: 'Mientras sirvan para responderte y dar seguimiento a tu consulta, o hasta que nos pidas borrarlos.',
+      },
+      {
+        heading: '7. Tus derechos',
+        body: 'Podés pedirnos ver, corregir, actualizar o borrar tus datos, gratis, escribiendo a kondorcorporate@gmail.com. La Ley 25.326 de Protección de los Datos Personales protege estos derechos.\n\nSi creés que no los respetamos, podés reclamar ante la Agencia de Acceso a la Información Pública, que es el organismo que controla el cumplimiento de esa ley.',
+      },
+      {
+        heading: '8. Cambios',
+        body: 'Si cambiamos esta política, vamos a publicar la nueva versión acá con su fecha.',
       },
     ],
   },
   terminos: {
-    title: 'Términos de Uso',
+    title: 'Términos de uso',
+    updated: 'abril de 2026',
     sections: [
       {
         heading: '1. Aceptación de los términos',
@@ -71,79 +79,47 @@ const LEGAL_CONTENT = {
   },
 }
 
+/** <dialog> nativo: encierra el foco, cierra con Escape y devuelve el foco a quien lo abrió. */
 export default function LegalModal({ type, onClose }) {
+  const cuadro = useRef(null)
   const content = LEGAL_CONTENT[type]
 
   useEffect(() => {
     if (!content) return
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = prev }
+    const el = cuadro.current
+    el.showModal()
+    el.scrollTop = 0
+    const previo = document.documentElement.style.overflow
+    document.documentElement.style.overflow = 'hidden'
+    return () => {
+      document.documentElement.style.overflow = previo
+      el.close()
+    }
   }, [content])
 
-  useEffect(() => {
-    const handler = (e) => { if (e.key === 'Escape') onClose() }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-  }, [onClose])
-
   return (
-    <AnimatePresence>
+    <dialog
+      ref={cuadro}
+      className="legal"
+      aria-labelledby="legal-titulo"
+      onCancel={(e) => { e.preventDefault(); onClose() }}
+      onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
+    >
       {content && (
-        <>
-          {/* Backdrop */}
-          <motion.div
-            key="backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[200] bg-black/70 backdrop-blur-sm"
-            onClick={onClose}
-          />
-
-          {/* Panel */}
-          <motion.div
-            key="panel"
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 40 }}
-            transition={{ duration: 0.3, ease: 'easeOut' }}
-            className="fixed inset-x-4 bottom-0 top-16 z-[201] mx-auto max-w-2xl overflow-hidden rounded-t-2xl border border-white/10 bg-[#1E1E24] shadow-2xl sm:inset-x-6 md:inset-x-auto md:left-1/2 md:top-12 md:-translate-x-1/2 md:rounded-2xl"
-            role="dialog"
-            aria-modal="true"
-            aria-label={content.title}
-          >
-            {/* Header */}
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[#1E1E24]/90 px-6 py-4 backdrop-blur-md">
-              <h2 className="text-base font-bold text-white">{content.title}</h2>
-              <button
-                onClick={onClose}
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-white/60 transition-colors hover:border-white/25 hover:text-white"
-                aria-label="Cerrar"
-              >
-                <X size={15} />
-              </button>
-            </div>
-
-            {/* Body */}
-            <div className="overflow-y-auto px-6 py-6" style={{ maxHeight: 'calc(100% - 61px)' }}>
-              <p className="mb-6 text-xs text-white/40">Última actualización: abril de 2026</p>
-              <div className="space-y-6">
-                {content.sections.map((section) => (
-                  <div key={section.heading}>
-                    <h3 className="mb-2 text-sm font-semibold text-white">{section.heading}</h3>
-                    <p className="text-sm leading-relaxed text-white/55">{section.body}</p>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-8 border-t border-white/10 pt-6">
-                <p className="text-xs text-white/30">© 2026 Kondor. Todos los derechos reservados.</p>
-              </div>
-            </div>
-          </motion.div>
-        </>
+        <div>
+          <header>
+            <h2 id="legal-titulo">{content.title}</h2>
+            <button type="button" onClick={onClose}>Cerrar</button>
+          </header>
+          <p>Última actualización: {content.updated}</p>
+          {content.sections.map((s) => (
+            <section key={s.heading}>
+              <h3>{s.heading}</h3>
+              <p>{s.body}</p>
+            </section>
+          ))}
+        </div>
       )}
-    </AnimatePresence>
+    </dialog>
   )
 }

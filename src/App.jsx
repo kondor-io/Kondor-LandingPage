@@ -1,21 +1,18 @@
 import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
-import Navbar from './components/Navbar'
-import HeroSection from './components/HeroSection'
-import AboutSection from './components/AboutSection'
-import VisionSection from './components/VisionSection'
-import PortfolioSection from './components/PortfolioSection'
-import CTASection from './components/CTASection'
-import TeamSection from './components/TeamSection'
-import Footer from './components/Footer'
-import ContactFormModal from './components/ContactFormModal'
+import Barra from './components/Barra'
+import Inicio from './components/Inicio'
+import Proyectos from './components/Proyectos'
+import ComoTrabajamos from './components/ComoTrabajamos'
+import Equipo from './components/Equipo'
+import Contacto from './components/Contacto'
+import Pie from './components/Pie'
 import LegalModal from './components/LegalModal'
-import { initAnalytics, initializeAttribution, trackLeadFormView, trackPageView } from './lib/analytics'
+import { initAnalytics, initializeAttribution, trackContactClick, trackCtaClick, trackPageView } from './lib/analytics'
 
 export default function App() {
-  const [isContactFormOpen, setIsContactFormOpen] = useState(false)
-  const [contactFormOrigin, setContactFormOrigin] = useState(null)
-  const [legalType, setLegalType] = useState(null)
+  const [deDia, setDeDia] = useState(false)
+  const [origenContacto, setOrigenContacto] = useState(null)
+  const [legal, setLegal] = useState(null)
 
   useEffect(() => {
     initializeAttribution()
@@ -26,42 +23,30 @@ export default function App() {
     }
   }, [])
 
-  const openContactForm = (origin) => {
-    setContactFormOrigin(origin || null)
-    setIsContactFormOpen(true)
-    trackLeadFormView({
-      form_id: 'contact_modal',
-      cta_id: origin,
-    })
+  // El navegador busca el ancla antes de que React arme la página: se la buscamos de nuevo
+  useEffect(() => {
+    const id = window.location.hash.slice(1)
+    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
+  }, [])
+
+  const alContactar = (id, texto, lugar) => {
+    setOrigenContacto(id)
+    trackCtaClick({ cta_id: id, cta_label: texto, cta_destination: '#contacto', location: lugar })
+    trackContactClick({ contact_type: 'section_anchor', link_text: texto, location: lugar })
   }
 
   return (
-    <div className="min-h-screen overflow-x-hidden">
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, ease: 'easeOut' }}
-      >
-        <Navbar onOpenContactForm={openContactForm} />
-        <main>
-          <HeroSection />
-          <AboutSection />
-          <VisionSection />
-          <PortfolioSection />
-          <TeamSection />
-          <CTASection onOpenContactForm={openContactForm} />
-        </main>
-        <Footer
-          onOpenContactForm={openContactForm}
-          onOpenLegal={(type) => setLegalType(type)}
-        />
-        <ContactFormModal
-          open={isContactFormOpen}
-          ctaOrigin={contactFormOrigin}
-          onClose={() => setIsContactFormOpen(false)}
-        />
-        <LegalModal type={legalType} onClose={() => setLegalType(null)} />
-      </motion.div>
-    </div>
+    <>
+      <Barra deDia={deDia} alContactar={alContactar} />
+      <main>
+        <Inicio alCambiarDia={setDeDia} />
+        <Proyectos />
+        <ComoTrabajamos />
+        <Equipo />
+        <Contacto origen={origenContacto} alVerPrivacidad={() => setLegal('privacidad')} />
+      </main>
+      <Pie alAbrirLegal={setLegal} />
+      <LegalModal type={legal} onClose={() => setLegal(null)} />
+    </>
   )
 }
