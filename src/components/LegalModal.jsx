@@ -23,7 +23,7 @@ const LEGAL_CONTENT = {
       },
       {
         heading: '5. Con quién los compartimos',
-        body: 'Solo con los servicios que hacen funcionar el sitio: Vercel (alojamiento), Supabase (base de datos de consultas), Formspree (aviso por correo de cada consulta) y Google (tipografías y medición). Algunos de ellos pueden procesar los datos fuera de la Argentina.\n\nTambién podríamos entregarlos si una autoridad competente lo exige por ley.',
+        body: 'Solo con los servicios que hacen funcionar el sitio: Vercel (alojamiento), Supabase (base de datos de consultas), Formspree (aviso por correo de cada consulta) y Google (medición). Algunos de ellos pueden procesar los datos fuera de la Argentina.\n\nTambién podríamos entregarlos si una autoridad competente lo exige por ley.',
       },
       {
         heading: '6. Cuánto tiempo los guardamos',

@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import Condor from './Condor'
 import FormularioContacto from './FormularioContacto'
+import { useHidratado } from '../lib/movimiento'
 import { trackContactClick, trackLeadFormView } from '../lib/analytics'
 
 /** El cóndor llega de día, vuelve a ser la K y cae la noche. */
 export default function Contacto({ origen, alVerPrivacidad }) {
+  const hidratado = useHidratado()
   const seccion = useRef(null)
   const cielo = useRef(null)
   const [sin3d, setSin3d] = useState(false)
@@ -41,7 +43,10 @@ export default function Contacto({ origen, alVerPrivacidad }) {
             kondorcorporate@gmail.com
           </a>.
         </p>
-        <FormularioContacto ctaOrigin={origen} alVerPrivacidad={alVerPrivacidad} />
+        {/* Hasta que React toma el control, el formulario no se puede usar: enviarlo así pondría los datos en la URL */}
+        <div inert={hidratado ? undefined : ''}>
+          <FormularioContacto ctaOrigin={origen} alVerPrivacidad={alVerPrivacidad} />
+        </div>
       </div>
     </section>
   )

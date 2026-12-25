@@ -6,7 +6,9 @@ import App from './App.jsx'
 const rootEl = document.getElementById('root')
 
 if (rootEl.hasChildNodes()) {
-  // react-snap pre-rendered HTML — hydrate instead of render
+  // HTML escrito por el build. El navegador puede haber repuesto lo que se había escrito antes de
+  // recargar: se limpia para que el formulario coincida con el estado de React.
+  rootEl.querySelectorAll('form').forEach((f) => f.reset())
   hydrateRoot(
     rootEl,
     <StrictMode>

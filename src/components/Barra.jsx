@@ -46,7 +46,7 @@ export default function Barra({ deDia, alContactar }) {
 
   return (
     <header className={clases.join(' ')}>
-      <a href="#inicio" className="marca"><img src="/kondor.webp" alt="Kondor, ir al inicio" /></a>
+      <a href="#inicio" className="marca"><img src="/kondor.webp" alt="Kondor, ir al inicio" width="1071" height="196" /></a>
       <button
         ref={boton}
         type="button"
