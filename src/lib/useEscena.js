@@ -7,7 +7,8 @@ export const rampa = (x, a, b) => {
   return v * v * (3 - 2 * v)
 }
 
-const BAJA = '(max-height: 560px)'
+// Solo acostado: parado, la barra del navegador cruza ese alto al esconderse y rearmaría todo en pleno scroll
+const BAJA = '(max-height: 560px) and (orientation: landscape)'
 const escuchar = (avisar) => {
   const m = window.matchMedia(BAJA)
   m.addEventListener('change', avisar)
@@ -35,10 +36,13 @@ export function useEscena(seccion, dibujar, activa = true) {
     let cuadro = 0
     let previo = 0
 
+    // El alto de la parte fija no cambia cuando la barra del celular se esconde; innerHeight sí
+    const fija = seccion.current.querySelector('.fija')
+
     const paso = (ahora) => {
       cuadro = 0
       const r = seccion.current.getBoundingClientRect()
-      const alto = window.innerHeight
+      const alto = fija?.offsetHeight || window.innerHeight
       const metaP = clamp01(-r.top / Math.max(1, r.height - alto))
       const metaE = clamp01(1 - r.top / alto)
       const k = p < 0 ? 1 : 1 - Math.exp(-Math.min(50, ahora - previo) / 90)

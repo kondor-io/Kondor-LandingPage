@@ -14,12 +14,12 @@ export default function Inicio({ alCambiarDia }) {
   const vuelo = useRef(null)
   const [sin3d, setSin3d] = useState(false)
 
-  const alCambiar = ({ m, dia, p }) => {
+  const alCambiar = ({ m, dia, p, movil }) => {
     const fuera = rampa(m, 0, 0.22)
     cielo.current.style.opacity = dia
     inicio.current.style.opacity = 1 - fuera
     inicio.current.style.visibility = fuera === 1 ? 'hidden' : 'visible'
-    vuelo.current.style.opacity = rampa(m, 0.75, 1) * (1 - rampa(p, 0.7, 0.9))
+    vuelo.current.style.opacity = rampa(m, 0.75, 1) * (1 - (movil ? rampa(p, 1, 1.25) : rampa(p, 0.7, 0.9)))
     alCambiarDia(dia > 0.5)
   }
 

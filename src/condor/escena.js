@@ -51,25 +51,40 @@ export function montarCondor({ canvas, seccion, modo, alCambiar }) {
   let altoVista = 1
   let anchoVista = 1
   let movil = false
+  let definicion = Math.min(devicePixelRatio, 2)
+  // En el celular la K ocupa el lugar que queda entre la barra y el título
+  const texto = contacto ? null : seccion.querySelector('.texto-inicio')
+  let kMovil = { esc: 0.72, y: 0 }
   const medidor = new ResizeObserver(medir)
   medidor.observe(canvas)
+  if (texto) medidor.observe(texto)
   medir()
   function medir() {
     const w = canvas.clientWidth
     const h = canvas.clientHeight
     if (!w || !h) return
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+    renderer.setPixelRatio(definicion)
     renderer.setSize(w, h, false)
     camara.aspect = w / h
     camara.updateProjectionMatrix()
     altoVista = 2 * camara.position.z * Math.tan(THREE.MathUtils.degToRad(15))
     anchoVista = altoVista * camara.aspect
     movil = w <= 760 && (contacto || h > w) // acostado hay lugar para la K al costado
+    if (movil && texto) {
+      const arriba = 64
+      const abajo = texto.offsetTop - 16
+      const porPixel = altoVista / h
+      kMovil = {
+        esc: Math.max(0.3, Math.min(0.72, anchoVista / 4.6, ((abajo - arriba) * porPixel) / 3.1)),
+        y: altoVista / 2 - ((arriba + abajo) / 2) * porPixel,
+      }
+    }
   }
 
   const leerScroll = () => {
     const r = seccion.getBoundingClientRect()
-    return clamp01(-r.top / (r.height - innerHeight))
+    // En el celular sigue contando mientras la escena se va, para que el cóndor no desaparezca antes
+    return Math.min(movil ? 1.5 : 1, Math.max(0, -r.top / (r.height - canvas.clientHeight)))
   }
 
   const puntero = { x: 0, y: 0 }
@@ -120,14 +135,14 @@ export function montarCondor({ canvas, seccion, modo, alCambiar }) {
 
   /** m: avance K -> cóndor (0 a 1, por tiempo) · p: scroll · t: reloj */
   function actualizar(m, p, t) {
-    const escK = contacto ? Math.min(1.5, anchoVista / (movil ? 5.2 : 9.4)) : movil ? Math.min(0.72, anchoVista / 4.6) : Math.min(1.55, anchoVista / 8.6)
+    const escK = contacto ? Math.min(1.5, anchoVista / (movil ? 5.2 : 9.4)) : movil ? kMovil.esc : Math.min(1.55, anchoVista / 8.6)
     const escC = contacto ? Math.min(0.8, (anchoVista * (movil ? 0.98 : 0.56)) / ENVERGADURA) : movil ? Math.max(0.29, anchoVista / 13.2) : Math.min(1, (anchoVista * 0.84) / ENVERGADURA)
     const viaje = suave(rampa(m, 0.05, 0.7))
-    const salida = contacto ? 0 : rampa(p, 0.45, 1)
+    const salida = contacto ? 0 : movil ? rampa(p, 0.75, 1.5) : rampa(p, 0.45, 1)
     const centroX = contacto && !movil ? anchoVista * 0.25 : 0
 
     if (contacto) posK.set(centroX, 0, 0)
-    else posK.set(movil ? 0 : anchoVista * 0.25, movil ? altoVista * 0.2 : 0, 0).multiplyScalar(1 - viaje)
+    else posK.set(movil ? 0 : anchoVista * 0.25, movil ? kMovil.y : 0, 0).multiplyScalar(1 - viaje)
     euler.set(mirada.y * 0.16, (-0.38 + mirada.x * 0.24 + Math.sin(t * 0.5) * 0.07) * (1 - viaje), 0)
     q.setFromAxisAngle(EJE_Z, suave(rampa(m, 0, 0.42)) * Math.PI * 0.5)
     giroK.setFromEuler(euler).multiply(q)
@@ -200,7 +215,7 @@ export function montarCondor({ canvas, seccion, modo, alCambiar }) {
     sol.intensity = lerp(2, 3.1, dia)
     escena.environmentIntensity = lerp(0.36, 0.62, dia)
 
-    alCambiar({ m, dia, p })
+    alCambiar({ m, dia, p, movil })
   }
 
   let p = leerScroll()
@@ -208,6 +223,16 @@ export function montarCondor({ canvas, seccion, modo, alCambiar }) {
   const leerDestino = () => (contacto
     ? Number(seccion.getBoundingClientRect().top > innerHeight * 0.35)
     : Number(leerScroll() > 0.02))
+  // Si el scroll va más rápido que la transformación, la apura para que no se pierda
+  const alcanzar = (k) => {
+    if (contacto) {
+      const tope = 1 - rampa(-seccion.getBoundingClientRect().top / innerHeight, -0.25, 0.3)
+      if (m > tope) m += (tope - m) * k
+    } else {
+      const piso = rampa(p, 0.15, 0.85)
+      if (m < piso) m += (piso - m) * k
+    }
+  }
   let m = leerDestino()
   let previo = performance.now()
   let t = 0
@@ -215,8 +240,23 @@ export function montarCondor({ canvas, seccion, modo, alCambiar }) {
   const vigia = new IntersectionObserver((entradas) => { visible = entradas.at(-1).isIntersecting })
   vigia.observe(canvas)
 
+  // Se dibujan una vez las plumas para que no se preparen recién a mitad de la transformación
+  mP.malla.visible = true
+  renderer.render(escena, camara)
+
+  // Si el equipo no llega a dibujar fluido, se baja la definición de a pasos
+  let lentos = 0
+  const cuidarFluidez = (ms) => {
+    lentos = ms > 24 && ms < 200 ? lentos + 1 : Math.max(0, lentos - 1)
+    if (lentos < 20 || definicion <= 1) return
+    lentos = 0
+    definicion = Math.max(1, definicion - 0.5)
+    medir()
+  }
+
   renderer.setAnimationLoop((ahora) => {
-    const dt = Math.min(0.05, Math.max(0, (ahora - previo) / 1000))
+    if (visible) cuidarFluidez(ahora - previo)
+    const dt = Math.min(0.1, Math.max(0, (ahora - previo) / 1000))
     previo = ahora
     if (!visible) return
     if (!quieto) t += dt
@@ -224,6 +264,7 @@ export function montarCondor({ canvas, seccion, modo, alCambiar }) {
     p += (leerScroll() - p) * k
     const destino = leerDestino()
     m = quieto ? destino : clamp01(m + Math.sign(destino - m) * (dt / DURACION))
+    if (!quieto) alcanzar(k)
     mirada.x += (puntero.x - mirada.x) * k * 0.5
     mirada.y += (puntero.y - mirada.y) * k * 0.5
     actualizar(m, p, t)

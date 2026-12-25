@@ -314,12 +314,15 @@ body {
   .pantalla { border-radius: 1.75rem; }
   .aclaracion { right: 0; left: 0; bottom: 0; padding: .4rem var(--margen); background: #00797b; font-size: .95rem; }
 
-  .maps .fija { align-content: center; gap: 2.5rem; }
-  .maps ol { margin-top: 2rem; min-height: 10.5rem; }
+  .maps .fija { align-content: safe center; gap: 1.25rem; padding-top: 1.25rem; }
+  .maps .maps-texto h3 + p { margin-top: .6rem; font-size: 1.05rem; line-height: 1.3; }
+  .maps ol { margin-top: 1.25rem; min-height: 8.5rem; }
+  .maps li p { margin-top: .4rem; font-size: 1.05rem; line-height: 1.35; }
+  .credito { margin-top: .5rem; }
   .ventana img, .ventana video { aspect-ratio: 4 / 3; object-fit: cover; object-position: left; }
 
   .maxwell-texto { width: auto; }
-  .mesa { inset: 44% calc(var(--margen) + 1rem) 2.5rem; }
+  .mesa { inset: max(44%, 16rem) calc(var(--margen) + 1rem) 2.5rem; }
   .hoja { width: 2.1rem; }
   .mesa ul { padding-left: 14%; gap: 1.5rem; }
 
